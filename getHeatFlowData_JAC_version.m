@@ -40,16 +40,11 @@ V_known_resistor_end = rawData{endIndex, 8};
 V_calib_thermistor_start = rawData{startIndex, 9};
 V_calib_thermistor_end = rawData{endIndex, 9};
 
-%%% Testing Displays
-disp(V_calib_thermistor_start)
-disp(V_calib_thermistor_end)
-%%%
-
 % Calculate the calibrated thermistor's reistance at start
-R_calib_thermistor_start = V_calib_thermistor_start / (V_known_resistor_start - V_calib_thermistor_start) * 993.4; % Resistance of calibrated thermistor at start
+R_calib_thermistor_start = V_calib_thermistor_start / ((V_known_resistor_start - V_calib_thermistor_start) / 993.4); % Resistance of calibrated thermistor at start
 
 % Calculate the calibrated thermistor's resistance at end
-R_calib_thermistor_end = V_calib_thermistor_end / (V_known_resistor_end - V_calib_thermistor_end) * 993.4; % Resistance of calibrated thermistor at end
+R_calib_thermistor_end = V_calib_thermistor_end / ((V_known_resistor_end - V_calib_thermistor_end) / 993.4); % Resistance of calibrated thermistor at end
 
 % Calculating temperature
 a = 0.0033755692934735906;
@@ -78,11 +73,13 @@ result(:, 8) = rawData{:, 7}; % V_0 from top of heater circuit
 
 % Save the data
 path = "E:/ThermalDiffusion/";
-file = strcat(path,num2str(lagTime),"_",num2str(pulsetime),"_",num2str(dataduration-lagTime),"_",ends,"_",num2str(Temp_start),"Ti","_",num2str(Temp_end),"Tf","_",note,"_",datestr(datetime('now'),'mmmm dd, yyyy HH-MM AM'),".csv");
+file = strcat(path,num2str(lagTime),"_",num2str(pulsetime),"_",num2str(dataduration-lagTime),"_",ends,"_",num2str(Temp_start),"Ti_",num2str(Temp_end),"Tf_",note,"_",datestr(datetime('now'),'mmmm dd, yyyy HH-MM AM'),".csv");
 writematrix(result,file);
 
 disp(V_known_resistor_start)
 disp(V_known_resistor_end)
+disp(V_calib_thermistor_start)
+disp(V_calib_thermistor_end)
 disp(R_calib_thermistor_start)
 disp(R_calib_thermistor_end)
 disp(Temp_start)
