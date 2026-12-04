@@ -21,12 +21,14 @@ addinput(d, 'Dev3', 'ai8', 'Voltage') % Voltage top calibrated thermistor
 addinput(d, 'Dev3', 'ai9', 'Voltage') % Voltage from other side of known resistor
 addinput(d, 'Dev3', 'ai10', 'Voltage') % Voltage from other side of calibrated thermistor
 
+
+d.Rate = sample_rate;
+
 for k = 1:numel(d.Channels)
     d.Channels(k).TerminalConfig = "SingleEnded";
 end
-d.Channels
 
-d.Rate = sample_rate;
+
 
 if NSAO > 0
     addoutput(d, 'Dev3', 'ao0', 'Voltage')
@@ -40,6 +42,7 @@ else
     startIndex = 1;
 end
 
+d.Channels
 
 % Record the voltages for finding resistance of calibrated thermistor at beginning and end of data collection
 endIndex = NSAI; % Calculate the end index for the data collection
