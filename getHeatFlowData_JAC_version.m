@@ -21,6 +21,11 @@ addinput(d, 'Dev3', 'ai8', 'Voltage') % Voltage top calibrated thermistor
 addinput(d, 'Dev3', 'ai9', 'Voltage') % Voltage from other side of known resistor
 addinput(d, 'Dev3', 'ai10', 'Voltage') % Voltage from other side of calibrated thermistor
 
+for k = 1:numel(d.Channels)
+    d.Channels(k).TerminalConfig = "SingleEnded";
+end
+d.Channels
+
 d.Rate = sample_rate;
 
 if NSAO > 0
@@ -29,9 +34,9 @@ if NSAO > 0
     startIndex = max(1, ceil(lagTime * sample_rate)); % Make sure the start index is at least 1
     pulseEndIndex = startIndex + NSAO; % Calculate the end index of the pulse
     outputData(startIndex:pulseEndIndex) = 5;
-    [rawData, ~] = readwrite(d, outputData);
+    [rawData, ~] = readwrite(d, outputData, OutputFormat="Matrix");
 else
-    [rawData, ~] = read(d, seconds(dataduration));
+    [rawData, ~] = read(d, seconds(dataduration), OutputFormat="Matrix");
     startIndex = 1;
 end
 
@@ -39,19 +44,19 @@ end
 % Record the voltages for finding resistance of calibrated thermistor at beginning and end of data collection
 endIndex = NSAI; % Calculate the end index for the data collection
 
-V_known_resistor_start1 = rawData{startIndex, 8}; % Voltage from top of resistor
-V_known_resistor_start2 = rawData{startIndex, 10}; % Voltage from bottom of resistor
-V_known_resistor_end1 = rawData{endIndex, 8};
-V_known_resistor_end2 = rawData{endIndex, 10};
+V_known_resistor_start1 = rawData(startIndex, 8); % Voltage from top of resistor
+V_known_resistor_start2 = rawData(startIndex, 10); % Voltage from bottom of resistor
+V_known_resistor_end1 = rawData(endIndex, 8);
+V_known_resistor_end2 = rawData(endIndex, 10);
 
 V_known_resistor_start = V_known_resistor_start1 - V_known_resistor_start2; % Actual voltage across the resistor
 V_known_resistor_end = V_known_resistor_end1 - V_known_resistor_end2;
 
 
-V_calib_thermistor_start1 = rawData{startIndex, 9};
-V_calib_thermistor_start2 = rawData{startIndex, 11};
-V_calib_thermistor_end1 = rawData{endIndex, 9};
-V_calib_thermistor_end2 = rawData{endIndex, 11};
+V_calib_thermistor_start1 = rawData(startIndex, 9);
+V_calib_thermistor_start2 = rawData(startIndex, 11);
+V_calib_thermistor_end1 = rawData(endIndex, 9);
+V_calib_thermistor_end2 = rawData(endIndex, 11);
 
 V_calib_thermistor_start = V_calib_thermistor_start1 - V_calib_thermistor_start2; % Actual voltage across the calibrated thermistor
 V_calib_thermistor_end = V_calib_thermistor_end1 - V_calib_thermistor_end2;
@@ -80,22 +85,24 @@ Temp_end = Temp_end_roots(real(Temp_end_roots) >= 270 & real(Temp_end_roots) <= 
 Temp_start = real(Temp_start);
 Temp_end = real(Temp_end);
 
+
 t = ((1:NSAI) / sample_rate)';
 
 result(:, 1) = t;  % times, in seconds
-result(:, 2) = rawData{:, 1}; % heater voltage data
-result(:, 3) = rawData{:, 2}; % thermometer input voltage
-result(:, 4) = rawData{:, 3}; % thermistor one
-result(:, 5) = rawData{:, 4}; % thermistor two
-result(:, 6) = rawData{:, 5}; % thermistor three
-result(:, 7) = rawData{:, 6}; % thermistor four
-result(:, 8) = rawData{:, 7}; % V_0 from top of heater circuit
-result(:, 9) = rawData{:, 8}; % Temporary to look at the measurements
-result(:, 10) = rawData{:, 9}; % Temp to look at measurements
-result(:, 11) = rawData{:, 10}; % Temp to look at measurements
-result(:, 12) = rawData{:, 11}; % Temp to look at measurements
+result(:, 2) = rawData(:, 1); % heater voltage data
+result(:, 3) = rawData(:, 2); % thermometer input voltage
+result(:, 4) = rawData(:, 3); % thermistor one
+result(:, 5) = rawData(:, 4); % thermistor two
+result(:, 6) = rawData(:, 5); % thermistor three
+result(:, 7) = rawData(:, 6); % thermistor four
+result(:, 8) = rawData(:, 7); % V_0 from top of heater circuit
+result(:, 9) = rawData(:, 8); % Temporary to look at the measurements
+result(:, 10) = rawData(:, 9); % Temp to look at measurements
+result(:, 11) = rawData(:, 10); % Temp to look at measurements
+result(:, 12) = rawData(:, 11); % Temp to look at measurements
 
-% Save the data
+
+%Save the data
 path = "E:/ThermalDiffusion/";
 file = strcat(path,num2str(lagTime),"_",num2str(pulsetime),"_",num2str(dataduration-lagTime),"_",ends,"_",num2str(Temp_start),"Ti_",num2str(Temp_end),"Tf_",note,"_",datestr(datetime('now'),'mmmm dd, yyyy HH-MM AM'),".csv");
 writematrix(result,file);
@@ -116,3 +123,4 @@ disp('Temp_start')
 disp(Temp_start)
 disp('Temp_end')
 disp(Temp_end)
+
