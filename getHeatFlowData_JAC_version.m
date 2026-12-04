@@ -34,15 +34,13 @@ if NSAO > 0
     addoutput(d, 'Dev3', 'ao0', 'Voltage')
     outputData = zeros(NSAI, 1); % Create the column vector for the output data, initialized to zero
     startIndex = max(1, ceil(lagTime * sample_rate)); % Make sure the start index is at least 1
-    pulseEndIndex = startIndex + NSAO; % Calculate the end index of the pulse
+    pulseEndIndex = startIndex + NSAO - 1; % Calculate the end index of the pulse
     outputData(startIndex:pulseEndIndex) = 5;
     [rawData, ~] = readwrite(d, outputData, OutputFormat="Matrix");
 else
     [rawData, ~] = read(d, seconds(dataduration), OutputFormat="Matrix");
     startIndex = 1;
 end
-
-d.Channels
 
 % Record the voltages for finding resistance of calibrated thermistor at beginning and end of data collection
 endIndex = NSAI; % Calculate the end index for the data collection
